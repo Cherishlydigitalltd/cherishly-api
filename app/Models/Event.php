@@ -21,6 +21,7 @@ class Event extends Model
         'spray_enabled', 'spray_code', 'spray_show_total', 'spray_show_leaders', 'spray_ended_at',
         'asoebi_enabled', 'asoebi_code', 'asoebi_deadline', 'asoebi_colours', 'asoebi_pickup_note',
         'asoebi_delivery_fee', 'asoebi_handout_enabled', 'asoebi_handout_code',
+        'photos_enabled', 'photos_public',
     ];
 
     protected $casts = [
@@ -41,6 +42,8 @@ class Event extends Model
         'asoebi_deadline' => 'datetime',
         'asoebi_delivery_fee' => 'decimal:2',
         'asoebi_handout_enabled' => 'boolean',
+        'photos_enabled' => 'boolean',
+        'photos_public' => 'boolean',
     ];
 
     protected $appends = ['page_url'];
@@ -97,4 +100,12 @@ class Event extends Model
 
     public function asoebiPackages() { return $this->hasMany(AsoebiPackage::class)->orderBy('sort')->orderBy('id'); }
     public function asoebiOrders() { return $this->hasMany(AsoebiOrder::class); }
+
+    public function photos() { return $this->hasMany(EventPhoto::class); }
+
+    /** Guests can add photos: the host's choice, else on (off for burial pages). */
+    public function photosOn(): bool
+    {
+        return $this->photos_enabled ?? (($this->event_type ?? 'other') !== 'burial');
+    }
 }

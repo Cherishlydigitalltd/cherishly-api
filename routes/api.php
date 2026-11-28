@@ -91,6 +91,10 @@ Route::prefix('public')->group(function () {
     // Event pages (cherishlyng.com/e/<slug>)
     Route::get('e/{slug}', [EventPageController::class, 'show']);
     Route::post('e/{slug}/rsvp', [EventPageController::class, 'rsvp'])->middleware('throttle:10,1');
+    // Photo wall: guests add photos to the event page; the venue's screen shows them.
+    Route::get('e/{slug}/photos', [\App\Http\Controllers\PhotoWallController::class, 'index'])->middleware('throttle:spray-screen');
+    Route::post('e/{slug}/photos', [\App\Http\Controllers\PhotoWallController::class, 'store'])->middleware('throttle:photo-upload');
+    Route::get('e/{slug}/photos/screen', [\App\Http\Controllers\PhotoWallController::class, 'screen'])->middleware('throttle:spray-screen');
 
     // Events
     Route::get('events/{token}', [EventController::class, 'publicShow']);
@@ -301,6 +305,10 @@ Route::middleware(['auth:sanctum', 'user', 'throttle:api'])->group(function () {
         Route::post('/{event}/asoebi/orders/{order}/hand-over', [\App\Http\Controllers\AsoebiController::class, 'hostHandOver']);
         Route::post('/{event}/asoebi/remind', [\App\Http\Controllers\AsoebiController::class, 'remind']);
         Route::get('/{event}/asoebi/export', [\App\Http\Controllers\AsoebiController::class, 'export']);
+        Route::get('/{event}/photos', [\App\Http\Controllers\PhotoWallController::class, 'hostIndex']);
+        Route::put('/{event}/photos', [\App\Http\Controllers\PhotoWallController::class, 'hostUpdate']);
+        Route::get('/{event}/photos/download', [\App\Http\Controllers\PhotoWallController::class, 'download']);
+        Route::put('/{event}/photos/{photo}', [\App\Http\Controllers\PhotoWallController::class, 'hostHide']);
         Route::put('/{event}/spray/guests/{guest}/message', [\App\Http\Controllers\SprayController::class, 'hostHideMessage']);
     });
 

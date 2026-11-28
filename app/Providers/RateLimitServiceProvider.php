@@ -58,6 +58,8 @@ class RateLimitServiceProvider extends ServiceProvider
         RateLimiter::for('spray-join', fn (Request $request) => Limit::perMinute(60)->by('spray-join:' . $request->ip())->response($tooMany));
         // QR check-in: ushers share one venue connection, so key on the door code too.
         RateLimiter::for('door', fn (Request $request) => Limit::perMinute(240)->by('door:' . $request->route('code') . ':' . $request->ip())->response($tooMany));
+        // Photo wall uploads: a guest adds a few at a time; a venue shares one connection.
+        RateLimiter::for('photo-upload', fn (Request $request) => Limit::perMinute(40)->by('photo:' . $request->route('slug') . ':' . ($request->header('X-Photo-Token') ?: $request->ip()))->response($tooMany));
         RateLimiter::for('pass', fn (Request $request) => Limit::perMinute(60)->by('pass:' . $request->ip())->response($tooMany));
 
         RateLimiter::for('spray-screen', fn (Request $request) => Limit::perMinute(300)->by('spray-screen:' . $request->ip())->response($tooMany));

@@ -414,6 +414,7 @@ class EventPageController extends Controller
                 'whatsapp' => 'https://wa.me/' . $this->intlPhone($event->contact_phone),
             ] : null,
             'aso_ebi' => $this->asoEbi($event),
+            'photos' => app(\App\Services\PhotoWallService::class)->publicSummary($event),
             'hidden_sections' => $event->hidden_sections ?? [],
             'cover_photo' => $event->cover_photo,
             'event_date' => $event->event_date?->toDateString(),
