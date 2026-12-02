@@ -61,6 +61,11 @@ class SprayController extends Controller
         if (($data['is_anonymous'] ?? $guest->is_anonymous) === false && array_key_exists('display_name', $data) && !trim((string) $data['display_name'])) {
             return ApiResponse::validationError(['display_name' => ['Add your name, or spray anonymously.']]);
         }
+        foreach (['display_name', 'message'] as $f) {
+            if (isset($data[$f])) {
+                $data[$f] = \App\Services\ContentFilter::clean($data[$f]);
+            }
+        }
         $guest->update($data);
 
         return ApiResponse::success('Saved.', $this->spray->guestState($guest));

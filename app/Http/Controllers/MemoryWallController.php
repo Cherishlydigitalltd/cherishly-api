@@ -139,7 +139,8 @@ class MemoryWallController extends Controller
             return ApiResponse::notFound('Memory wall not found or is no longer active.');
         }
 
-        $wish = $this->wallService->addWish($wall, $request->validated());
+        $wish = $this->wallService->addWish($wall, $request->validated(),
+            \App\Services\ModerationService::guestKey($request->header('X-Photo-Token'), $request->ip()));
 
         return ApiResponse::success('Wish shared successfully.', $wish, 201);
     }

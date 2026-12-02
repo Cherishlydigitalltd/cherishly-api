@@ -335,6 +335,10 @@ Route::middleware(['auth:sanctum', 'user', 'throttle:api'])->group(function () {
     Route::post('support', [App\Http\Controllers\SupportController::class, 'submit'])
         ->middleware('throttle:5,1');
 
+    // Report or block guest content on your own walls and events (App Store 1.2).
+    Route::post('content/report', [App\Http\Controllers\ModerationController::class, 'report'])->middleware('throttle:20,1');
+    Route::post('content/block', [App\Http\Controllers\ModerationController::class, 'block'])->middleware('throttle:20,1');
+
     Route::get('settings/fees', [SettingsController::class, 'show']);
     Route::put('settings/fees', [SettingsController::class, 'updateFeeBearer']);
 });

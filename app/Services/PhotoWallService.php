@@ -53,10 +53,12 @@ class PhotoWallService
 
         return $event->photos()->create([
             'url' => $url,
-            'uploader_name' => Str::limit(trim(preg_replace('/\s+/', ' ', strip_tags($name))) ?: 'A guest', 60, ''),
+            'uploader_name' => ContentFilter::clean(Str::limit(trim(preg_replace('/\s+/', ' ', strip_tags($name))) ?: 'A guest', 60, '')),
             'uploader_key' => $key,
             'width' => $width,
             'height' => $height,
+            // A guest the host blocked can still upload, but nobody sees it.
+            'hidden' => ModerationService::isBlocked($event->user_id, $key),
         ]);
     }
 

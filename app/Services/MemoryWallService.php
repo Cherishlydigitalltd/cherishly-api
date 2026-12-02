@@ -80,6 +80,7 @@ class MemoryWallService
     public function getWishes(MemoryWall $wall): LengthAwarePaginator
     {
         return $wall->wishes()
+            ->where('is_hidden', false)
             ->latest()
             ->paginate(20);
     }
@@ -102,13 +103,16 @@ class MemoryWallService
 
     /* ── Public: add wish ── */
 
-    public function addWish(MemoryWall $wall, array $data): Wish
+    public function addWish(MemoryWall $wall, array $data, ?string $senderKey = null): Wish
     {
         return Wish::create([
             'wall_id' => $wall->id,
-            'name' => $data['name'],
-            'message' => $data['message'],
+            'name' => ContentFilter::clean($data['name']),
+            'message' => ContentFilter::clean($data['message']),
             'is_anonymous' => $data['is_anonymous'] ?? false,
+            'sender_key' => $senderKey,
+            // A guest the host blocked can still post, but nobody sees it.
+            'is_hidden' => ModerationService::isBlocked($wall->user_id, $senderKey),
         ]);
     }
 
@@ -119,6 +123,7 @@ class MemoryWallService
         // Public visitors only get the display name — sending the raw `name`
         // too would reveal who wrote an "Anonymous" wish.
         return $wall->wishes()
+            ->where('is_hidden', false)
             ->latest()
             ->paginate(20)
             ->through(fn (Wish $wish) => [

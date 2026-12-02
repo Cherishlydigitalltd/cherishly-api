@@ -144,14 +144,20 @@ class SprayService
     {
         $this->assertOpen($event);
 
-        return SprayGuest::create([
+        $guest = SprayGuest::create([
             'event_id' => $event->id,
             'token' => Str::random(48),
-            'display_name' => ($data['is_anonymous'] ?? false) ? null : trim((string) $data['display_name']),
+            'display_name' => ($data['is_anonymous'] ?? false) ? null : ContentFilter::clean(trim((string) $data['display_name'])),
             'is_anonymous' => (bool) ($data['is_anonymous'] ?? false),
-            'message' => isset($data['message']) ? trim((string) $data['message']) ?: null : null,
+            'message' => isset($data['message']) ? ContentFilter::clean(trim((string) $data['message'])) ?: null : null,
             'email' => strtolower(trim((string) $data['email'])),
         ]);
+        // A guest the host blocked can still spray, but their message stays hidden.
+        if (ModerationService::isBlocked($event->user_id, ModerationService::sprayKey($guest))) {
+            $guest->update(['message_hidden' => true]);
+        }
+
+        return $guest;
     }
 
     public function guestState(SprayGuest $guest): array

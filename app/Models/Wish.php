@@ -14,10 +14,15 @@ class Wish extends Model
         'name',
         'message',
         'is_anonymous',
+        'sender_key',
+        'is_hidden',
     ];
+
+    protected $hidden = ['sender_key'];
 
     protected $casts = [
         'is_anonymous' => 'boolean',
+        'is_hidden' => 'boolean',
     ];
 
     protected $appends = ['display_name'];
