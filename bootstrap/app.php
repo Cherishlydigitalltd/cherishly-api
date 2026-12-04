@@ -28,6 +28,8 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->use([
+            // First, so rate limits and logs see the visitor's real IP behind Cloudflare.
+            \App\Http\Middleware\CloudflareRealIp::class,
             \Illuminate\Http\Middleware\HandleCors::class,
         ]);
         $middleware->alias([
