@@ -200,8 +200,8 @@ class GiftRegistryService
                 throw new \RuntimeException('This gift has already been fully funded.');
             }
 
-            // ₦100 minimum, except paying off the last few naira of a vendor item.
-            $isTheRest = $gift->is_vendor_item && abs((float) $data['amount'] - $gift->amount_remaining) < 0.01;
+            // ₦100 minimum, except paying off the last few naira.
+            $isTheRest = abs((float) $data['amount'] - $gift->amount_remaining) < 0.01;
             if ((float) $data['amount'] < 100 && !$isTheRest) {
                 throw new \RuntimeException('Minimum contribution amount is ₦100.');
             }
@@ -210,9 +210,13 @@ class GiftRegistryService
                 if (!$gift->isCollecting()) {
                     throw new \RuntimeException('This gift is no longer taking contributions.');
                 }
-                if ((float) $data['amount'] > $gift->amount_remaining) {
-                    throw new \RuntimeException('Only ₦' . number_format($gift->amount_remaining, 2) . ' is left to pay for this gift.');
-                }
+            }
+
+            // No gift can be overpaid. A gift without a price has no limit.
+            if ((float) $gift->price > 0 && (float) $data['amount'] > $gift->amount_remaining) {
+                throw new \RuntimeException($gift->is_fully_funded
+                    ? 'This gift has already been fully funded.'
+                    : 'Only ₦' . number_format($gift->amount_remaining, 2) . ' is left to pay for this gift.');
             }
 
             $reference = 'CHR_GIFT_' . $gift->id . '_' . uniqid();
